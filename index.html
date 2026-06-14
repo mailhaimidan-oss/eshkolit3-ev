@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>השוואת עמדות טעינה, אביאם מול איזי צ'ארג', אשכולית 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --aviem:#0d9488;          /* טורקיז, אביאם */
+    --aviem-soft:#ccfbf1;
+    --ec:#2563eb;             /* כחול, איזי צ'ארג' */
+    --ec-soft:#dbeafe;
+    --win:#16a34a;            /* ירוק, מי עדיף */
+    --win-soft:#dcfce7;
+    --warn:#d97706;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --bg:#f1f5f9;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Heebo',-apple-system,'Segoe UI',Arial,sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .slide{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;
+    padding:5vh 6vw;
+    animation:fade .35s ease;
+  }
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .kicker{font-size:clamp(13px,1.4vw,18px);font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:14px}
+  h1{font-size:clamp(30px,5vw,64px);font-weight:900;line-height:1.05;letter-spacing:-.01em}
+  h2{font-size:clamp(26px,3.6vw,46px);font-weight:800;line-height:1.1;margin-bottom:24px}
+  h2 .bar{display:inline-block;width:46px;height:6px;border-radius:6px;background:var(--aviem);vertical-align:middle;margin-left:14px}
+  p.lead{font-size:clamp(17px,1.9vw,24px);color:var(--muted);line-height:1.55;max-width:60ch}
+  .grow{flex:1}
+
+  ul.big{list-style:none;display:flex;flex-direction:column;gap:18px;margin-top:10px}
+  ul.big li{display:flex;gap:16px;align-items:flex-start;font-size:clamp(16px,1.9vw,24px);line-height:1.45}
+  ul.big li .dot{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--aviem-soft);color:var(--aviem);
+    display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:2px;font-size:16px}
+
+  .pill{display:inline-block;background:var(--ink);color:#fff;padding:14px 26px;border-radius:16px;
+    font-size:clamp(18px,2.2vw,28px);font-weight:800;margin-top:26px}
+
+  /* שקופית פתיחה */
+  .title-slide{background:linear-gradient(135deg,#0f172a,#155e63);color:#fff;justify-content:center}
+  .title-slide .kicker{color:#7dd3c8}
+  .title-slide h1{color:#fff;max-width:18ch}
+  .title-slide .sub{font-size:clamp(18px,2.2vw,28px);color:#cbd5e1;margin-top:22px;font-weight:500}
+  .title-slide .meta{margin-top:40px;font-size:clamp(14px,1.5vw,18px);color:#94a3b8}
+  .vs-row{display:flex;gap:18px;margin-top:36px;flex-wrap:wrap}
+  .vs-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;
+    padding:18px 24px;min-width:200px}
+  .vs-chip .nm{font-size:clamp(20px,2.4vw,30px);font-weight:900}
+  .vs-chip .sp{color:#9fe7df;font-weight:700;margin-top:6px;font-size:clamp(15px,1.6vw,20px)}
+  .vs-chip.ec .sp{color:#9dc1ff}
+
+  /* כרטיסי חברות */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:10px}
+  .co{background:var(--card);border-radius:22px;padding:30px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(15,23,42,.06)}
+  .co.aviem{border-top:8px solid var(--aviem)}
+  .co.ec{border-top:8px solid var(--ec)}
+  .co .name{font-size:clamp(24px,2.8vw,36px);font-weight:900}
+  .co.aviem .name{color:var(--aviem)} .co.ec .name{color:var(--ec)}
+  .co .who{color:var(--muted);margin:6px 0 18px;font-size:clamp(14px,1.5vw,18px)}
+  .co .spec{display:flex;flex-direction:column;gap:12px}
+  .co .spec div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:10px;font-size:clamp(15px,1.7vw,21px)}
+  .co .spec b{font-weight:800}
+  .co .hero{font-size:clamp(34px,4.4vw,56px);font-weight:900;margin:6px 0 2px}
+  .co.aviem .hero{color:var(--aviem)} .co.ec .hero{color:var(--ec)}
+
+  /* כוח */
+  .power-wrap{display:flex;flex-direction:column;gap:26px;margin-top:6px}
+  .pbar{display:flex;align-items:center;gap:18px}
+  .pbar .lab{flex:0 0 160px;font-weight:800;font-size:clamp(16px,1.8vw,22px)}
+  .pbar .track{flex:1;background:#e8eef5;border-radius:14px;height:clamp(40px,7vh,72px);overflow:hidden;position:relative}
+  .pbar .fill{height:100%;border-radius:14px;display:flex;align-items:center;padding-inline-start:20px;color:#fff;font-weight:900;font-size:clamp(18px,2.2vw,28px)}
+  .pbar .fill.a{width:100%;background:linear-gradient(90deg,#0d9488,#14b8a6)}
+  .pbar .fill.e{width:50%;background:linear-gradient(90deg,#2563eb,#3b82f6)}
+  .note{margin-top:24px;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:16px 20px;color:#92400e;font-size:clamp(14px,1.6vw,19px);line-height:1.5}
+  .note b{color:#b45309}
+
+  /* טבלה */
+  table{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.06);font-size:clamp(13px,1.55vw,20px)}
+  thead th{background:#0f172a;color:#fff;padding:16px 14px;text-align:start;font-weight:800}
+  thead th.a{background:var(--aviem)} thead th.e{background:var(--ec)}
+  tbody td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td:first-child{font-weight:700;color:#334155}
+  td.win{color:var(--win);font-weight:800;white-space:nowrap}
+  .tag{display:inline-block;background:var(--win-soft);color:var(--win);border-radius:8px;padding:2px 9px;font-weight:800;font-size:.82em}
+  .tag.eq{background:#f1f5f9;color:#64748b}
+
+  /* יתרונות חסרונות */
+  .pc{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:4px}
+  .pcbox{background:var(--card);border-radius:18px;padding:24px;border:1px solid var(--line)}
+  .pcbox h3{font-size:clamp(19px,2.3vw,28px);font-weight:900;margin-bottom:14px}
+  .pcbox.aviem h3{color:var(--aviem)} .pcbox.ec h3{color:var(--ec)}
+  .pcbox ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .pcbox li{display:flex;gap:10px;font-size:clamp(14px,1.55vw,20px);line-height:1.4}
+  .pcbox li.pro::before{content:"✓";color:var(--win);font-weight:900}
+  .pcbox li.con::before{content:"!";color:var(--warn);font-weight:900;background:#fef3c7;border-radius:50%;width:1.4em;height:1.4em;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.85em}
+
+  /* האותיות הקטנות */
+  .fine{display:flex;flex-direction:column;gap:18px;margin-top:4px}
+  .fbox{background:var(--card);border-radius:16px;padding:22px 24px;border:1px solid var(--line);border-inline-start:7px solid var(--ec)}
+  .fbox h4{font-size:clamp(17px,2vw,25px);font-weight:900;margin-bottom:8px}
+  .fbox p{color:var(--muted);font-size:clamp(14px,1.6vw,20px);line-height:1.5}
+  .fbox .verdict{display:inline-block;margin-top:10px;background:var(--ec-soft);color:var(--ec);font-weight:800;border-radius:8px;padding:4px 12px;font-size:clamp(13px,1.4vw,17px)}
+
+  /* המלצה */
+  .reco{background:linear-gradient(135deg,#0f172a,#155e63);color:#fff;border-radius:24px;padding:38px;margin-top:6px}
+  .reco h2{color:#fff;margin-bottom:18px}
+  .reco h2 .bar{background:#5eead4}
+  .reco .two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+  .reco .two div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px 20px;font-size:clamp(15px,1.7vw,21px);line-height:1.45}
+  .reco .two b{display:block;font-size:clamp(18px,2vw,26px);margin-bottom:6px}
+  .reco .two .a b{color:#5eead4} .reco .two .e b{color:#93c5fd}
+  .reco .final{font-size:clamp(17px,2vw,25px);line-height:1.55;font-weight:600}
+  .reco .final .hl{color:#5eead4;font-weight:900}
+
+  /* צעדים */
+  .steps{display:flex;flex-direction:column;gap:16px;margin-top:6px;counter-reset:s}
+  .step{display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+  .step::before{counter-increment:s;content:counter(s);flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--aviem);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px}
+  .step .t{font-size:clamp(16px,1.85vw,23px);line-height:1.4}
+  .step .t b{font-weight:800}
+
+  /* ניווט */
+  .nav{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:50;pointer-events:none}
+  .nav button{pointer-events:auto;background:var(--ink);color:#fff;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.25);transition:transform .15s}
+  .nav button:hover{transform:scale(1.08)}
+  .nav button:disabled{opacity:.3;cursor:default;transform:none}
+  .counter{position:fixed;top:18px;left:24px;background:rgba(15,23,42,.07);color:var(--ink);border-radius:20px;padding:6px 16px;font-weight:800;font-size:14px;z-index:50}
+  .progress{position:fixed;top:0;right:0;height:5px;background:var(--aviem);z-index:60;transition:width .3s}
+  .hint{position:fixed;bottom:24px;right:24px;color:var(--muted);font-size:13px;z-index:50}
+
+  @media (max-width:760px){
+    .cards,.pc,.reco .two{grid-template-columns:1fr}
+    .pbar .lab{flex-basis:90px}
+    table{font-size:12px}
+    thead th,tbody td{padding:9px 8px}
+  }
+  @media print{
+    .nav,.counter,.progress,.hint{display:none}
+    .slide{display:flex!important;position:relative;height:auto;min-height:96vh;page-break-after:always;padding:6vh 6vw}
+    .deck{height:auto;overflow:visible}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="counter"><span id="cur">1</span> / <span id="tot">11</span></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide title-slide active">
+    <div class="kicker">ועד בית אשכולית 3, מתחם הבוסתנים 1500, שדרות</div>
+    <h1>עמדות טעינה לרכב חשמלי, איזו חברה כדאי לבחור?</h1>
+    <div class="sub">השוואה פשוטה וברורה בין שתי הצעות מחיר</div>
+    <div class="vs-row">
+      <div class="vs-chip"><div class="nm">אביאם · eVM</div><div class="sp">עמדה 22KW</div></div>
+      <div class="vs-chip ec"><div class="nm">איזי צ'ארג'</div><div class="sp">עמדה 11KW</div></div>
+    </div>
+    <div class="meta">הוכן לוועד ולדיירים · עידן חיים, יו"ר הוועד · יוני 2026</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="kicker">קודם כל, על מה מדברים</div>
+    <h2>מה בכלל עומד על הפרק<span class="bar"></span></h2>
+    <ul class="big">
+      <li><span class="dot">1</span><div>שתי חברות מציעות להתקין עמדות טעינה לרכב חשמלי <b>בחניון שלנו</b>.</div></li>
+      <li><span class="dot">2</span><div>לכל הדיירים ביחד זה <b>לא עולה כלום</b>. כל חברה מקימה ומחזיקה את מערכת הניהול על חשבונה.</div></li>
+      <li><span class="dot">3</span><div>רק <b>דייר שרוצה עמדה לעצמו</b>, משלם על העמדה ועל ההתקנה. מי שלא רוצה, לא משלם.</div></li>
+      <li><span class="dot">4</span><div>הדיירים צריכים להחליט <b>עם איזו חברה ללכת</b>. בשביל זה המצגת הזו.</div></li>
+    </ul>
+    <div class="pill">אפס עלות משותפת. הדייר שרוצה טעינה, הוא זה שמשלם.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">אותו רעיון אצל שתי החברות</div>
+    <h2>איך זה עובד<span class="bar"></span></h2>
+    <ul class="big">
+      <li><span class="dot">⚡</span><div>החברה מתקינה <b>לוח ניהול חכם</b> בחניון, שמחלק את החשמל בין הרכבים ולא מעמיס על הבניין.</div></li>
+      <li><span class="dot">₪</span><div>הדייר טוען ומשלם <b>רק על מה שצרך</b>. כסף החשמל חוזר <b>במלואו לקופה המשותפת</b>.</div></li>
+      <li><span class="dot">✓</span><div>שתי החברות דורשות <b>אישור אסיפת דיירים</b>, רוב של 51% מבעלי הדירות.</div></li>
+      <li><span class="dot">10</span><div>תקופת ההתקשרות בשתיהן זהה, <b>10 שנים</b>.</div></li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">היכרות קצרה</div>
+    <h2>שתי המתמודדות<span class="bar"></span></h2>
+    <div class="cards">
+      <div class="co aviem">
+        <div class="name">אביאם · eVM</div>
+        <div class="who">אביאם אנרגיה בע"מ · נתניה · ח.פ. 516463486</div>
+        <div class="hero">22KW</div>
+        <div class="spec">
+          <div><span>סוג עמדה</span><b>תלת פאזית חכמה</b></div>
+          <div><span>אחריות</span><b>24 חודש</b></div>
+          <div><span>תוקף ההצעה</span><b>30 יום</b></div>
+        </div>
+      </div>
+      <div class="co ec">
+        <div class="name">איזי צ'ארג'</div>
+        <div class="who">קבוצת סבן · פתח תקווה · ח.פ. 517008124</div>
+        <div class="hero">11KW</div>
+        <div class="spec">
+          <div><span>סוג עמדה</span><b>16A, OCPP + WIFI</b></div>
+          <div><span>אחריות</span><b>36 חודש</b></div>
+          <div><span>תוקף ההצעה</span><b>21 יום</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">ההבדל שמרגישים כל יום</div>
+    <h2>כוח הטעינה, פי 2<span class="bar"></span></h2>
+    <div class="power-wrap">
+      <div class="pbar"><div class="lab" style="color:var(--aviem)">אביאם</div><div class="track"><div class="fill a">22KW</div></div></div>
+      <div class="pbar"><div class="lab" style="color:var(--ec)">איזי צ'ארג'</div><div class="track"><div class="fill e">11KW</div></div></div>
+    </div>
+    <p class="lead" style="margin-top:28px">לדוגמה, רכב עם סוללה של 60 קילוואט שעה, מתמלא ב-22KW בכ-<b>שעתיים וחצי</b>, וב-11KW בכ-<b>חמש שעות וחצי</b>. בערך פי 2 מהר.</p>
+    <div class="note"><b>לשים לב לאמת,</b> מהירות 22KW מנוצלת במלואה רק ברכבים שתומכים בטעינת AC של 22KW. חלק מהרכבים מוגבלים ל-11KW. גם כך, 22KW הוא עמיד לעתיד ולא יגביל אתכם בהמשך.</div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">הלב של ההשוואה</div>
+    <h2>מחיר מול מחיר<span class="bar"></span></h2>
+    <table>
+      <thead>
+        <tr><th>מה משלמים</th><th class="a">אביאם · 22KW</th><th class="e">איזי צ'ארג' · 11KW</th><th>מי עדיף</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>כוח טעינה</td><td>22KW</td><td>11KW</td><td class="win">אביאם, פי 2</td></tr>
+        <tr><td>עלות בסיס לדייר<br><span style="color:#94a3b8;font-weight:400">עמדה + חיבור עד 40 מ'</span></td><td>~5,800 ₪</td><td>5,200 ₪</td><td class="win">איזי, זול ב-600₪</td></tr>
+        <tr><td>עלות מלאה טיפוסית<br><span style="color:#94a3b8;font-weight:400">כולל עמוד, יציקה, בודק</span></td><td>~7,070 ₪</td><td>~7,550 ₪</td><td class="win">אביאם, זול יותר</td></tr>
+        <tr><td>מחיר לכל KW, הערך האמיתי</td><td>264 ₪</td><td>473 ₪</td><td class="win">אביאם, משתלם הרבה יותר</td></tr>
+        <tr><td>מנוי חודשי</td><td>30 ₪</td><td>29.9 ₪</td><td><span class="tag eq">שווה</span></td></tr>
+        <tr><td>דמי ניהול לקוט"ש</td><td>0.21 ₪</td><td>~0.22 ₪ *</td><td><span class="tag eq">שווה</span></td></tr>
+        <tr><td>אחריות על העמדה</td><td>24 חודש</td><td>36 חודש</td><td class="win">איזי, שנה יותר</td></tr>
+        <tr><td>תוקף ההצעה</td><td>30 יום</td><td>21 יום</td><td class="win">אביאם</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;color:var(--muted);font-size:clamp(12px,1.3vw,16px)">* באיזי צ'ארג' נרשם "0.22 אגי" לקוט"ש, יחידה לא חד משמעית, חובה לאמת בכתב אם הכוונה 0.22 שקל או 0.22 אגורות.</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="kicker">בשורה אחת לכל צד</div>
+    <h2>יתרונות וחסרונות<span class="bar"></span></h2>
+    <div class="pc">
+      <div class="pcbox aviem">
+        <h3>אביאם · eVM</h3>
+        <ul>
+          <li class="pro">פי 2 כוח טעינה, 22KW</li>
+          <li class="pro">בעלות מלאה זול יותר לדייר</li>
+          <li class="pro">הערך הכי טוב לכל KW</li>
+          <li class="pro">אישור בודק זול, 85₪ מול 750₪</li>
+          <li class="pro">תוקף הצעה ארוך, 30 יום</li>
+          <li class="con">אחריות קצרה יותר, 2 שנים</li>
+          <li class="con">קנס יציאה לדיירים גבוה, תוספת 25%</li>
+          <li class="con">אביאם רשאית למכור את החוזה לחברה אחרת</li>
+        </ul>
+      </div>
+      <div class="pcbox ec">
+        <h3>איזי צ'ארג'</h3>
+        <ul>
+          <li class="pro">אחריות 3 שנים</li>
+          <li class="pro">ביטוח חזק, החברה מבטחת את כל תשתית החשמל של הבניין</li>
+          <li class="pro">קנס יציאה נמוך לדיירים, החזר השקעה בלבד</li>
+          <li class="pro">שעות שירות ארוכות יותר</li>
+          <li class="con">חצי כוח, 11KW</li>
+          <li class="con">עלות מלאה גבוהה יותר לדייר</li>
+          <li class="con">תשתית האינטרנט באחריות הדיירים</li>
+          <li class="con">תוקף הצעה קצר, 21 יום</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="kicker">מה שמגן על הדיירים לאורך 10 שנים</div>
+    <h2>האותיות הקטנות שחשוב להבין<span class="bar"></span></h2>
+    <div class="fine">
+      <div class="fbox">
+        <h4>1. קנס יציאה, אם רוצים לצאת באמצע</h4>
+        <p>אצל <b>אביאם</b>, עלות ההקמה בפועל ועוד <b>25% תקורה</b>. אצל <b>איזי צ'ארג'</b>, החזר השקעה יחסי בלבד, בלי תוספת.</p>
+        <span class="verdict">איזי צ'ארג' עדיף לדיירים</span>
+      </div>
+      <div class="fbox">
+        <h4>2. ביטוח, מי מבטח את תשתית החשמל</h4>
+        <p><b>איזי צ'ארג'</b> מבטחת את כל התשתית, הלוחות והעמדות. אצל <b>אביאם</b> הביטוח על התשתית מוטל על הדיירים.</p>
+        <span class="verdict">איזי צ'ארג' עדיף לדיירים</span>
+      </div>
+      <div class="fbox">
+        <h4>3. העברת החוזה לחברה אחרת</h4>
+        <p><b>אביאם</b> רשאית למכור או להעביר את החוזה לחברה אחרת (סעיף 9.9). אצל <b>איזי צ'ארג'</b> אין סעיף כזה.</p>
+        <span class="verdict">איזי צ'ארג' עדיף לדיירים</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="kicker">לפני שחותמים על שום דבר</div>
+    <h2>4 דברים שחובה לבדוק<span class="bar"></span></h2>
+    <ul class="big">
+      <li><span class="dot">!</span><div><b>סקר באתר חובה.</b> שתי ההצעות מותנות בסקר שיקבע את המחיר הסופי בפועל.</div></li>
+      <li><span class="dot">!</span><div><b>נתוני אביאם בחוזה לא תואמים אותנו.</b> רשום 110 דירות ו-110 חניות, אצלנו 30 דירות. לאמת ולתקן לפני חתימה.</div></li>
+      <li><span class="dot">!</span><div><b>הצעת איזי צ'ארג' מ-21.05 בתוקף 21 יום,</b> ככל הנראה פגה. צריך לבקש הצעה מעודכנת.</div></li>
+      <li><span class="dot">✓</span><div><b>כל החלטה מחייבת אסיפת דיירים</b> ואישור ברוב של 51% מבעלי הדירות.</div></li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="reco">
+      <h2>שורה תחתונה והמלצה<span class="bar"></span></h2>
+      <div class="two">
+        <div class="a"><b>אביאם מנצחת על המוצר</b>פי 2 כוח טעינה, ובמחיר מלא אפילו זול יותר לדייר. זה מה שהדייר מרגיש כל יום, טעינה מהירה.</div>
+        <div class="e"><b>איזי צ'ארג' מנצחת על הביטחון</b>3 שנות אחריות, ביטוח חזק יותר, וקנס יציאה נמוך יותר לדיירים, בלי תוספת 25%.</div>
+      </div>
+      <div class="final">
+        ההמלצה שלי, ללכת עם <span class="hl">אביאם</span> בזכות הכוח והמחיר, אבל רק אחרי שנשפר במשא ומתן 3 דברים,
+        <br>1. אחריות ל-3 שנים. &nbsp; 2. ביטול תוספת ה-25% בקנס היציאה. &nbsp; 3. סעיף שמונע מאביאם למכור את החוזה.
+        <br>אם אביאם לא מתקנת את אלה, <span class="hl">איזי צ'ארג'</span> היא הבחירה הבטוחה יותר לדיירים.
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="kicker">מכאן ממשיכים</div>
+    <h2>הצעדים הבאים<span class="bar"></span></h2>
+    <div class="steps">
+      <div class="step"><div class="t">לבקש משתי החברות <b>סקר באתר ומחיר סופי</b> לאשכולית 3, עם המספרים הנכונים שלנו.</div></div>
+      <div class="step"><div class="t">לנהל <b>מו"מ מול אביאם</b> על 3 התיקונים, אחריות 3 שנים, ביטול תוספת 25%, ואיסור העברת חוזה.</div></div>
+      <div class="step"><div class="t">לזמן <b>אסיפת דיירים</b> ולהביא להצבעה, רוב 51%.</div></div>
+      <div class="step"><div class="t">לעדכן את <b>שאר הבניינים במתחם</b>, מהלך משותף יכול להוזיל לכולם.</div></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="הקודם">›</button>
+  <button id="next" aria-label="הבא">‹</button>
+</div>
+<div class="hint">חיצים ← → או לחיצה למעבר שקופית</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0; const tot=slides.length;
+  document.getElementById('tot').textContent=tot;
+  const prog=document.getElementById('progress');
+  function show(n){
+    i=Math.max(0,Math.min(tot-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('cur').textContent=i+1;
+    prog.style.width=((i+1)/tot*100)+'%';
+    document.getElementById('prev').disabled=(i===0);
+    document.getElementById('next').disabled=(i===tot-1);
+  }
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft')show(i+1);
+    if(e.key==='ArrowRight')show(i-1);
+    if(e.key==='Home')show(0);
+    if(e.key==='End')show(tot-1);
+  });
+  // לחיצה על חצי השמאלי קדימה, ימני אחורה
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('button,a,table,.note'))return;
+    const x=e.clientX/window.innerWidth;
+    if(x<0.5)show(i+1);else show(i-1);
+  });
+  show(0);
+</script>
+</body>
+</html>
